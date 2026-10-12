@@ -14,6 +14,7 @@ $TOPUP_INCOME      = [1, 2, 3, 4];     // Cash, SumUp, Stripe, Transfer
 $TOPUP_REFUND      = 5;                // wallet_topup type used for refunds
 $INTERNAL_CUSTOMER = 1;                // "Tournée de l'AMIKALE" account
 $MEMBER_AFTER_ID   = 3;                // customers with ID > 3 are real members
+$MEMBER_SALES_AFTER_ID = 1;            // members with ID > 1 are real members
 $EXCLUDED_PRODUCTS = [7, 9];           // left out of the top-members ranking
 $SEASON_START_MONTH = 8;                // seasons run August to July
 $STAGES            = ['Packing', 'At the Gate', 'Boarding', 'In the Air'];
@@ -94,7 +95,7 @@ $salesRows = $fetch("
     FROM sales s
     LEFT JOIN refunds r ON s.year_tr = r.year_tr AND s.month_tr = r.month_tr
     ORDER BY s.year_tr, s.month_tr
-", [$MEMBER_AFTER_ID, $prevStart, $yearEnd, $INTERNAL_CUSTOMER, $prevStart, $yearEnd, $TOPUP_REFUND]);
+", [$MEMBER_SALES_AFTER_ID, $prevStart, $yearEnd, $INTERNAL_CUSTOMER, $prevStart, $yearEnd, $TOPUP_REFUND]);
 
 // Top-ups over the last 7 days that had activity
 $weekRows = $fetch("
