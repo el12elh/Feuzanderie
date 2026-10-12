@@ -371,7 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Special customers "Externe"
             elseif (in_array($id_customer, [2, 3])) {
                 // Choose topup type
-                $id_type = ($id_customer == 2) ? 3 : 2;
+                $id_type = ($id_customer == 2) ? 2 : 1;
                 $stmt2 = $pdo->prepare("
                     INSERT INTO wallet_topup 
                     (ID_USER, ID_CUSTOMER, ID_TOPUP_TYPE, AMOUNT)
