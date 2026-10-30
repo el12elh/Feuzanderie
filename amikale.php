@@ -37,10 +37,6 @@ include 'security.php';
         #amikale .am-card label { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 600; margin: 0 0 .4rem; opacity: .85; }
         #amikale .am-card button.fit { width: 100%; }
 
-        #amikale .am-topup h3 .icon { color: var(--ok); }
-        #amikale .am-sell h3 .icon { color: var(--bad); }
-        #amikale .am-topup button.primary { background-color: var(--ok); box-shadow: none; color: #0b2a1d; }
-        #amikale .am-sell button.primary { background-color: var(--bad); box-shadow: none; color: #2a0a0e; }
         #amikale .am-card button.primary:hover { filter: brightness(1.08); }
         #amikale .am-card button.primary:active { filter: brightness(.94); }
 
