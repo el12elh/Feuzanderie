@@ -1,9 +1,3 @@
-document.getElementById('product').addEventListener('change', function () {
-    if (this.value !== '') {
-        document.getElementById('qty').focus();
-    }
-});
-
 document.addEventListener('DOMContentLoaded', function () {
 
     /* ===============================
@@ -44,21 +38,69 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ===============================
-       SELL WARNING
+       ARTICLES (tiles) + SELL WARNING
        =============================== */
 
-    const sellForm = document.getElementById('sellForm');
-    const productEl = document.getElementById('product');
-    const qtyEl = document.getElementById('qty');
+    const sellForm   = document.getElementById('sellForm');
+    const productsEl = document.getElementById('amProducts');
+    const cartInfo   = document.getElementById('amCartInfo');
+    const cartTotal  = document.getElementById('amCartTotal');
 
-    if (sellForm && membersEl && productEl && qtyEl) {
+    const fmtEur = function (v) {
+        return (Math.abs(v - Math.round(v)) > 0.001 ? v.toFixed(2) : String(Math.round(v))) + '€';
+    };
+
+    function readCart() {
+        let total = 0, count = 0;
+        productsEl.querySelectorAll('.am-prod').forEach(function (card) {
+            const input = card.querySelector('input');
+            let q = parseInt(input.value || '0', 10);
+            if (isNaN(q) || q < 0) q = 0;
+            if (q > 500) q = 500;
+            if (String(q) !== input.value && document.activeElement !== input) input.value = q;
+            total += q * parseFloat(card.dataset.price || '0');
+            count += q;
+            card.classList.toggle('active', q > 0);
+        });
+        return { total: total, count: count };
+    }
+
+    function refreshCart() {
+        const cart = readCart();
+        const members = membersEl ? membersEl.selectedOptions.length : 0;
+        const grand = cart.total * Math.max(members, 1);
+
+        if (cart.count === 0) {
+            cartInfo.textContent = 'No article selected';
+        } else if (members > 1) {
+            cartInfo.textContent = cart.count + ' article(s) × ' + members + ' members (' + fmtEur(cart.total) + ' each)';
+        } else {
+            cartInfo.textContent = cart.count + ' article(s)';
+        }
+        cartTotal.textContent = fmtEur(grand);
+    }
+
+    if (productsEl) {
+        productsEl.addEventListener('click', function (e) {
+            const btn = e.target.closest('.am-plus, .am-minus');
+            if (!btn) return;
+            const input = btn.closest('.am-prod').querySelector('input');
+            const delta = btn.classList.contains('am-plus') ? 1 : -1;
+            input.value = Math.max(0, Math.min(500, (parseInt(input.value || '0', 10) || 0) + delta));
+            refreshCart();
+        });
+        productsEl.addEventListener('input', refreshCart);
+        if (membersEl) membersEl.addEventListener('change', refreshCart);
+        refreshCart();
+    }
+
+    if (sellForm && membersEl && productsEl) {
         sellForm.addEventListener('submit', function (e) {
-            const productOption = productEl.selectedOptions[0];
-            const productPrice = productOption ? parseFloat(productOption.dataset.price || '0') : 0;
-            const quantity = parseInt(qtyEl.value || '0', 10);
-            const total = productPrice * quantity;
+            const cart = readCart();
 
-            if (!total) {
+            if (cart.count === 0) {
+                e.preventDefault();
+                window.alert('Please select at least one article.');
                 return;
             }
 
@@ -66,57 +108,54 @@ document.addEventListener('DOMContentLoaded', function () {
                 const idCustomer = parseInt(option.value, 10);
                 const balance = parseFloat(option.dataset.balance || '0');
                 const isTrusted = option.dataset.trusted === '1';
-                const balanceAfterTransaction = balance - total;
-
-                return idCustomer > 3 && !isTrusted && balanceAfterTransaction < 0;
+                return idCustomer > 3 && !isTrusted && (balance - cart.total) < 0;
             });
 
-            if (riskyMembers.length === 0) {
-                return;
-            }
+            if (riskyMembers.length === 0) return;
 
-            const memberNames = riskyMembers.map(function (option) {
-                return '• ' + option.text.trim();
-            }).join('\n');
-
+            const memberNames = riskyMembers.map(function (o) { return '• ' + o.text.trim(); }).join('\n');
             const confirmed = window.confirm(
                 '🚨 Alert: This transaction is for a not trusted member and will result in a negative balance after the transaction.\n\n' +
-                memberNames +
-                '\n\nContinue anyway?'
+                memberNames + '\n\nContinue anyway?'
             );
-
-            if (!confirmed) {
-                e.preventDefault();
-            }
+            if (!confirmed) e.preventDefault();
         });
     }
 
     /* ===============================
        TOP-UP FLOW (Tom Select)
-       Member -> Method -> Amount -> Button
+       Member -> Amount -> Method (icon tiles) -> Button
        =============================== */
 
+    const amountEl = document.getElementById('amount');
+    const typesEl  = document.getElementById('amTypes');
+
     tsMember = new TomSelect('.js-member', {
-    create: false,
-    sortField: { field: 'text', direction: 'asc' },
-    onChange: function (value) {
+        create: false,
+        sortField: { field: 'text', direction: 'asc' },
+        onChange: function (value) {
             if (value) {
-                document.getElementById('type').focus();
+                amountEl.focus();
             }
         }
     });
 
-    document.getElementById('type').addEventListener('change', function () {
-        if (this.value) {
-            document.getElementById('amount').focus();
+    amountEl.addEventListener('change', function () {
+        if (this.value && typesEl) {
+            const first = typesEl.querySelector('input[type="radio"]');
+            if (first && !typesEl.querySelector('input:checked')) first.focus();
         }
     });
 
-    document.getElementById('amount').addEventListener('change', function () {
-        if (this.value) {
+    if (typesEl) {
+        typesEl.addEventListener('change', function (e) {
+            if (e.target.type !== 'radio') return;
+            typesEl.querySelectorAll('.am-type').forEach(function (tile) {
+                tile.classList.toggle('active', tile.querySelector('input').checked);
+            });
             document.querySelector('button[name="do_topup"]').focus();
-        }
-    });
+        });
+    }
 
 });
 
