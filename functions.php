@@ -333,78 +333,104 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Handle Sell Action
+    // Handle Sell Action (multi-article basket: items[ID_PRODUCT] = qty)
     if (isset($_POST['sell'])) {
         // 1. Check if the token exists and matches
-        if (isset($_POST['token']) && $_POST['token'] === $_SESSION['submit_token']) {
-            
-            $current_admin_id = $_SESSION['user_id'];
-            $id_customers = $_POST['id_customer']; // now an array
-            $id_product = (int)$_POST['id_product'];
-            $qty = (int)$_POST['qty'];
-            // Fetch product
-            $prod_stmt = $pdo->prepare("SELECT NAME, PRICE FROM ref_product WHERE ID_PRODUCT = ?");
-            $prod_stmt->execute([$id_product]);
-            $product = $prod_stmt->fetch();
-            $total_price = $product['PRICE'] * $qty;
-            $pdo->beginTransaction();
-            foreach ($id_customers as $id_customer) {
-            $id_customer = (int) $id_customer; // sanitize each
+        if (isset($_POST['token'], $_SESSION['submit_token']) && $_POST['token'] === $_SESSION['submit_token']) {
 
-            // Insert transaction
-            $stmt1 = $pdo->prepare("
-                INSERT INTO transactions 
-                (ID_USER, ID_CUSTOMER, ID_PRODUCT, QUANTITY, TOTAL) 
-                VALUES (?, ?, ?, ?, ?)
-            ");
-            $stmt1->execute([
-                $current_admin_id,
-                $id_customer,
-                $id_product,
-                $qty,
-                $total_price
-            ]);
-            // Special customers "Amikale" (ID=1) has no wallet impact
-            if (in_array($id_customer, [1])) {
-                continue; // No wallet impact for "Amikale"
+            $current_admin_id = $_SESSION['user_id'];
+
+            // Members: array of ints, no duplicates
+            $id_customers = array_values(array_unique(array_map('intval', (array)($_POST['id_customer'] ?? []))));
+
+            // Basket: only quantities between 1 and 500
+            $items = [];
+            foreach ((array)($_POST['items'] ?? []) as $id_product => $q) {
+                $q = (int)$q;
+                if ($q > 0 && $q <= 500) {
+                    $items[(int)$id_product] = $q;
+                }
             }
-            // Special customers "Externe"
-            elseif (in_array($id_customer, [2, 3])) {
-                // Choose topup type
-                $id_type = ($id_customer == 2) ? 2 : 1;
-                $stmt2 = $pdo->prepare("
-                    INSERT INTO wallet_topup 
-                    (ID_USER, ID_CUSTOMER, ID_TOPUP_TYPE, AMOUNT)
-                    VALUES (?, ?, ?, ?)
-                ");
-                $stmt2->execute([
-                    $current_admin_id,
-                    $id_customer,
-                    $id_type,
-                    $total_price
-                ]);
+
+            if (empty($id_customers) || empty($items)) {
+                $_SESSION['toast'] = [
+                    'type' => 'error',
+                    'message' => 'Select at least one member and one article'
+                ];
             } else {
-                // Deduct from customer balance
-                $stmt2 = $pdo->prepare("
-                    UPDATE customers 
-                    SET BALANCE = BALANCE - ? 
-                    WHERE ID_CUSTOMER = ?
-                ");
-                $stmt2->execute([
-                    $total_price,
-                    $id_customer
-                ]);
+                try {
+                    // Prices always come from the database, never from the form
+                    $prod_stmt = $pdo->prepare("SELECT NAME, PRICE FROM ref_product WHERE ID_PRODUCT = ?");
+                    $lines = [];
+                    $basket_total = 0;
+                    foreach ($items as $id_product => $qty) {
+                        $prod_stmt->execute([$id_product]);
+                        $product = $prod_stmt->fetch();
+                        if (!$product) {
+                            throw new RuntimeException('Unknown product #' . $id_product);
+                        }
+                        $line_total = $product['PRICE'] * $qty;
+                        $lines[] = ['id' => $id_product, 'qty' => $qty, 'total' => $line_total];
+                        $basket_total += $line_total;
+                    }
+
+                    $pdo->beginTransaction();
+
+                    $stmt_tr = $pdo->prepare("
+                        INSERT INTO transactions
+                        (ID_USER, ID_CUSTOMER, ID_PRODUCT, QUANTITY, TOTAL)
+                        VALUES (?, ?, ?, ?, ?)
+                    ");
+                    $stmt_topup = $pdo->prepare("
+                        INSERT INTO wallet_topup
+                        (ID_USER, ID_CUSTOMER, ID_TOPUP_TYPE, AMOUNT)
+                        VALUES (?, ?, ?, ?)
+                    ");
+                    $stmt_bal = $pdo->prepare("
+                        UPDATE customers
+                        SET BALANCE = BALANCE - ?
+                        WHERE ID_CUSTOMER = ?
+                    ");
+
+                    foreach ($id_customers as $id_customer) {
+                        // One transaction row per article
+                        foreach ($lines as $l) {
+                            $stmt_tr->execute([$current_admin_id, $id_customer, $l['id'], $l['qty'], $l['total']]);
+                        }
+
+                        if ($id_customer === 1) {
+                            continue; // "Amikale": no wallet impact
+                        } elseif (in_array($id_customer, [2, 3], true)) {
+                            // "Externe": paid on the spot, recorded as a top-up of the basket total
+                            $id_type = ($id_customer === 2) ? 2 : 1;
+                            $stmt_topup->execute([$current_admin_id, $id_customer, $id_type, $basket_total]);
+                        } else {
+                            // Deduct the whole basket from the customer balance
+                            $stmt_bal->execute([$basket_total, $id_customer]);
+                        }
+                    }
+
+                    $pdo->commit();
+
+                    // 2. CRITICAL: Destroy the token so it can't be used again
+                    unset($_SESSION['submit_token']);
+
+                    $_SESSION['toast'] = [
+                        'type' => 'success',
+                        'message' => 'Transaction completed successfully'
+                    ];
+                } catch (Throwable $e) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    error_log('Sell failed: ' . $e->getMessage());
+                    // Token kept so the user can retry
+                    $_SESSION['toast'] = [
+                        'type' => 'error',
+                        'message' => 'Transaction failed, nothing was charged'
+                    ];
+                }
             }
-        }
-            $pdo->commit();
-            
-            // 2. CRITICAL: Destroy the token so it can't be used again
-            unset($_SESSION['submit_token']);
-            
-            $_SESSION['toast'] = [
-                'type' => 'success',
-                'message' => 'Transaction completed successfully'
-            ];
         } else {
             // This triggers if the button is clicked twice or the page is refreshed
             $_SESSION['toast'] = [
