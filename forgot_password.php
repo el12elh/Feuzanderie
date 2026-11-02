@@ -23,7 +23,7 @@
         <div class="fields">
             <div class="field">
                 <label for="forgot-email">Email</label>
-                <input type="email" name="username" id="forgot-email" value="" autocomplete="email" placeholder="you@example.com" required />
+                <input type="email" name="username" id="forgot-email" value="" autocomplete="email" placeholder="" required />
             </div>
         </div>
         <ul class="actions stacked" style="margin-top: 1rem;">

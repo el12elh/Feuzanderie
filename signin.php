@@ -29,7 +29,7 @@
         <div class="fields">
             <div class="field">
                 <label for="signin-email">Email</label>
-                <input type="email" name="username" id="signin-email" value="" autocomplete="email" placeholder="you@example.com" required />
+                <input type="email" name="username" id="signin-email" value="" autocomplete="email" placeholder="" required />
             </div>
                 <div class="field">
                     <label for="signin-password">Password</label>
