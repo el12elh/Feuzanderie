@@ -75,7 +75,7 @@ $has_free_users = !empty($unlinked_users);
     <!-- Summary -->
     <div class="ad-stats">
         <div class="ad-cell"><span>Linked</span><strong class="num"><?= count($linked) ?></strong></div>
-        <div class="ad-cell"><span>To link</span><strong class="num" style="color: <?= count($to_link) ? 'rgb(255,95,109)' : 'inherit' ?>;"><?= count($to_link) ?></strong></div>
+        <div class="ad-cell"><span>To link</span><strong class="num"><?= count($to_link) ?></strong></div>
         <div class="ad-cell"><span>Admins</span><strong class="num" style="color: rgb(42,201,134);"><?= $n_admin ?></strong></div>
     </div>
 
@@ -87,7 +87,7 @@ $has_free_users = !empty($unlinked_users);
     <!-- Members waiting for a user account -->
     <div class="ad-section">
         <div class="ad-head">
-            <h3 style="color: rgb(255, 95, 109);">To link</h3>
+            <h3>To link</h3>
             <span class="ad-sub num"><?= count($to_link) ?> member<?= count($to_link) === 1 ? '' : 's' ?> without an account</span>
         </div>
 
@@ -124,7 +124,7 @@ $has_free_users = !empty($unlinked_users);
     <!-- Linked accounts -->
     <div class="ad-section">
         <div class="ad-head">
-            <h3 style="color: rgb(42, 201, 134);">Linked accounts</h3>
+            <h3>Linked accounts</h3>
             <span class="ad-sub num"><?= count($linked) ?> account<?= count($linked) === 1 ? '' : 's' ?></span>
         </div>
 

@@ -21,7 +21,7 @@ include 'security.php';
         /* Lists */
         #products .w-row { display: grid; align-items: center; gap: .5rem 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
         #products .w-ico { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-size: .95rem;
-            background: rgba(255,255,255,.08); }
+            background: #2457d6; color: #ffd43b; }
         #products .w-ico .icon:before { margin: 0; }
         #products .w-ico svg { width: 1.25rem; height: 1.25rem; display: block; }
         #products .w-label { font-weight: 600; line-height: 1.3; }

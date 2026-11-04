@@ -80,15 +80,23 @@ $net          = $total_in + $total_out;
             padding: 1.75rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--soft);
             border-left: 6px solid var(--ok); margin-bottom: 1.25rem; }
         #member .w-balance.is-negative { border-left-color: var(--bad); }
-        #member .w-name { margin: 0 0 .25rem; font-size: .95rem; opacity: .8; }
+        #member .w-name { margin: 0 0 .25rem; font-size: .95rem; font-weight: 700; opacity: .8; }
         #member .w-amount { margin: 0; font-size: 3.25rem; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--ok); }
         #member .is-negative .w-amount { color: var(--bad); }
         #member .w-status { margin: .6rem 0 0; font-size: .9rem; color: var(--ok); }
         #member .is-negative .w-status { color: var(--bad); font-weight: 600; }
-
         #member .w-tag { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 1rem;
             font-size: .72rem; font-weight: 400; vertical-align: middle; }
-        #member .w-tag.trusted { color: var(--ok); border-color: var(--ok); }
+        #member .w-tag.trusted { color: #ffd43b; background: none; border: 0; padding: 0; }
+        #member .w-tag.trusted .icon { font-size: .95rem; line-height: 1; vertical-align: middle; }
+
+        /* Active member perks */
+        #member .w-perks { flex: 1 1 100%; margin: .25rem 0 0; padding: 1.1rem 0 0; border-top: 1px solid var(--line); }
+        #member .w-perks h5 { margin: 0 0 .5rem; font-size: .95rem; letter-spacing: 0; text-transform: none; display: flex; align-items: center; gap: .5rem; }
+        #member .w-perks h5 .icon { color: #ffd43b; }
+        #member .w-perks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; font-size: .9rem; line-height: 1.4; }
+        #member .w-perks li { padding: 0; display: flex; gap: .5rem; }
+        #member .w-perks li:before { content: "✓"; color: #ffd43b; font-weight: 700; }
 
         /* Stats */
         #member .w-stats { display: flex; gap: 2rem; }
@@ -124,10 +132,9 @@ $net          = $total_in + $total_out;
     <section class="w-balance <?= $state_class ?>">
         <div>
             <p class="w-name"><?= htmlspecialchars($customer['FIRST_NAME'] . ' ' . $customer['LAST_NAME']) ?>
-                <?php if ($is_trusted): ?><span class="w-tag trusted" title="Can go below zero when buying" aria-label="Active member"><span class="icon solid fa-star" aria-hidden="true"></span></span><?php endif; ?></p>
             <h4 class="w-amount num"><?= eur($balance, true) ?></h4>
             <?php if ($is_negative): ?>
-                <p class="w-status"><span class="icon solid fa-exclamation-triangle"></span> Negative balance</p>
+                <p class="w-status"></span>Negative balance</p>
             <?php else: ?>
                 <p class="w-status">Available credit</p>
             <?php endif; ?>
@@ -136,6 +143,15 @@ $net          = $total_in + $total_out;
             <div class="w-stat"><span>Topped up</span><strong class="in num"><?= eur($total_in, true) ?></strong></div>
             <div class="w-stat"><span>Spent</span><strong class="out num"><?= eur($total_out) ?></strong></div>
         </div>
+        <?php if ($is_trusted): ?>
+        <div class="w-perks">
+            <h5><span class="icon solid fa-star" aria-hidden="true"></span> Active member</h5>
+            <ul>
+                <li>Negative balance allowed, up to €20</li>
+                <li>Right to join the end-of-season trip</li>
+            </ul>
+        </div>
+        <?php endif; ?>
     </section>
 
     <!-- History -->

@@ -107,6 +107,20 @@ $cash_flow = $stmt->fetchAll();
 
 // Helpers
 include_once __DIR__ . '/helpers.php';
+
+function cashflow_eur($amount, $show_sign = false) {
+    $value = (float)$amount;
+    $sign = '';
+
+    if ($show_sign && $value > 0) {
+        $sign = '+';
+    } elseif ($value < 0) {
+        $sign = '-';
+    }
+
+    return $sign . number_format(abs($value), 0, ',', ' ') . ' €';
+}
+
 $state_class = $global_total < 0 ? 'is-negative' : 'is-positive';
 ?>
 
@@ -177,11 +191,11 @@ $state_class = $global_total < 0 ? 'is-negative' : 'is-positive';
     <section class="w-balance <?= $state_class ?>">
         <div>
             <p class="w-name">Total balance</p>
-            <h4 class="w-amount num"><?= eur($global_total, true) ?></h4>
+            <h4 class="w-amount num"><?= cashflow_eur($global_total, true) ?></h4>
         </div>
         <div class="w-stats">
-            <div class="w-stat"><span>Money in</span><strong class="in num"><?= eur($global_in, true) ?></strong></div>
-            <div class="w-stat"><span>Money out</span><strong class="out num"><?= eur($global_out) ?></strong></div>
+            <div class="w-stat"><span>Money in</span><strong class="in num"><?= cashflow_eur($global_in, true) ?></strong></div>
+            <div class="w-stat"><span>Money out</span><strong class="out num"><?= cashflow_eur($global_out) ?></strong></div>
         </div>
     </section>
 

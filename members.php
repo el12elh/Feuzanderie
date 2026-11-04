@@ -33,7 +33,7 @@ if (!function_exists('renderRows')) {
                 <div class="w-ico" aria-hidden="true"><?= member_initials($c['FIRST_NAME'], $c['LAST_NAME']) ?></div>
                 <div class="w-label">
                     <a href="<?= $memberUrl ?>" style="text-decoration:none; color:inherit;"><?= htmlspecialchars($fullName) ?></a>
-                    <?php if ($trusted): ?><span class="w-tag trusted">Trusted</span><?php endif; ?>
+                    <?php if ($trusted): ?><span class="icon solid fa-star w-tag trusted" title="Trusted member" role="img" aria-label="Trusted member"></span><?php endif; ?>
                     <?php if (!$active): ?><span class="w-tag">Hidden</span><?php endif; ?>
                 </div>
                 <div class="w-val num" style="color: <?= $color ?>;"><?= eur($balance, true) ?></div>
@@ -86,7 +86,7 @@ if (!function_exists('renderRows')) {
         #members .w-empty { text-align: center; padding: 1.5rem 0; opacity: .7; }
         #members .w-tag { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border: 1px solid var(--line); border-radius: 1rem;
             font-size: .72rem; font-weight: 400; opacity: .8; vertical-align: middle; }
-        #members .w-tag.trusted { color: var(--ok); border-color: var(--ok); opacity: 1; }
+        #members .w-tag.trusted { color: #ffd43b; border: 0; padding: 0; opacity: 1; }
         #members .is-off { opacity: .5; }
         #members .ic-btn { background: none; box-shadow: none; border: 0; cursor: pointer; padding: 0; width: 2.5rem; height: 2.5rem;
             line-height: 2.5rem; font-size: 1.15rem; color: inherit; opacity: .85; text-align: center; }

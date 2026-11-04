@@ -64,13 +64,13 @@ include 'security.php';
             margin: 0; padding: .9rem .5rem; opacity: 1; cursor: pointer; border: 1px solid var(--line); border-radius: .75rem; background: var(--soft);
             transition: border-color .15s, background .15s, transform .15s; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
         #amikale .am-type input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; float: none; z-index: auto; pointer-events: none; }
-        #amikale .am-type .w-ico { width: 3rem; height: 3rem; font-size: 1.15rem; }
+        #amikale .am-type .w-ico { width: 3rem; height: 3rem; font-size: 1.15rem; background: #2457d6; color: #ffd43b; }
         #amikale .am-type .w-ico svg { width: 1.5rem; height: 1.5rem; }
         #amikale .am-type-name { font-weight: 600; font-size: .85rem; line-height: 1.2; }
-        #amikale .am-type:hover { border-color: rgba(42,201,134,.5); }
-        #amikale .am-type.active { border-color: var(--ok); background: rgba(42,201,134,.10); transform: translateY(-2px); }
-        #amikale .am-type.active .w-ico { background: var(--ok); color: #fff; }
-        #amikale .am-type:focus-within { outline: 2px solid var(--ok); outline-offset: 2px; }
+        #amikale .am-type:hover { border-color: rgba(108,147,232,.5); }
+        #amikale .am-type.active { border-color: #6c93e8; background: rgba(108,147,232,.10); transform: translateY(-2px); }
+        #amikale .am-type.active .w-ico { background: #ffd43b; color: #2457d6; }
+        #amikale .am-type:focus-within { outline: 2px solid #6c93e8; outline-offset: 2px; }
 
         /* Summary bar */
         #amikale .am-cart { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
@@ -97,7 +97,7 @@ include 'security.php';
     <!-- =================== Sell Product =================== -->
     <section id="sell-product" class="am-card am-sell">
         <h3><span class="icon solid fa-shopping-cart"></span> Sell products</h3>
-        <p class="am-hint">Pick one or more members, then add articles with + / −. Each selected member is charged the full basket.</p>
+        <p class="am-hint">Pick one or more members, then add articles with +/- Each selected member is charged the full basket.</p>
         <form method="post" id="sellForm">
             <div class="fields">
                 <div class="field">
