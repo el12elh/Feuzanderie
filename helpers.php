@@ -51,10 +51,17 @@ if (!function_exists('activity_icon')) {
             . '<ellipse cx="7.5" cy="12" rx="5.5" ry="5"/><ellipse cx="16.5" cy="12" rx="5.5" ry="5"/></g>'
             . '<g fill="rgba(0,0,0,.35)"><circle cx="6.5" cy="15" r=".8"/><circle cx="9" cy="17" r=".8"/>'
             . '<circle cx="15" cy="7" r=".8"/><circle cx="17.5" cy="9" r=".8"/></g></svg>';
-        $svg_saucisson = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-30 12 12)">'
-            . '<rect x="4" y="8.5" width="16" height="7" rx="3.5" fill="currentColor"/>'
-            . '<path d="M4 12H1.5M20 12h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
-            . '<path d="M9 9.5v5M12.5 9.5v5M16 9.5v5" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linecap="round"/></g></svg>';
+        
+        $svg_saucisson = '<svg viewBox="0 0 24 24" aria-hidden="true">
+            <g fill="currentColor">
+                <path d="M4 9L2.5 3.5L9 6C11 5 13 5 15 6L21 3.5L20 10C21 12 21 15 19 18C17 21 7 21 5 18C3 15 3 12 4 9Z"/>
+                <ellipse cx="12" cy="15" rx="4.5" ry="3" fill="#f3a5a5"/>
+                <circle cx="10.5" cy="14.5" r=".8" fill="#333"/>
+                <circle cx="13.5" cy="14.5" r=".8" fill="#333"/>
+                <circle cx="8" cy="10" r=".8" fill="#222"/>
+                <circle cx="16" cy="10" r=".8" fill="#222"/>
+            </g>
+        </svg>';
 
         $svg_shot = '<svg viewBox="0 0 24 24" aria-hidden="true">'
             . '<path d="M5.5 3h13l-1.7 16.6a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z" fill="currentColor"/>'
